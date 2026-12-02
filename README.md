@@ -328,6 +328,17 @@ The training datasets can be obtained through the official SemEval task resource
 
 GPU acceleration is recommended for fine-tuning the large transformer models.
 
+## Colab Notebooks
+
+Run the Hyperparameter Study first: it writes the selected settings that the SemEval Task9 notebook reads.
+
+| Notebook | Description | Link |
+|---|---|---|
+| Hyperparameter Study | Learning-rate and epoch-budget grid search with paired bootstrap significance tests | [Open in Colab](https://colab.research.google.com/drive/1fbq41gzoWMyck6aZMuxTDGwCqyTUzCiB?usp=sharing) |
+| SemEval Task9 | Data preprocessing, two-stage fine-tuning, decision rules, ensembles and evaluation | [Open in Colab](https://colab.research.google.com/drive/1AXwgKyZsuqM2x7WbM9hxgFVojvoDkxLk?usp=sharing) |
+
+Executed copies of both notebooks are in [`notebooks/`](notebooks/), and the final result tables, figures and ensemble predictions are in [`results/submission_final/`](results/submission_final/).
+
 ## Limitations
 
 - The target English training dataset contains only 97 articles.

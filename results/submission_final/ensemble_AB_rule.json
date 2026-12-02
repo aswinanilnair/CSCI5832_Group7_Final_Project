@@ -1,0 +1,15 @@
+{
+  "members": {
+    "A": "/content/drive/MyDrive/SemEval2027/approach2_runs",
+    "B": "/content/drive/MyDrive/SemEval2027/approach2_expC_runs"
+  },
+  "weights": {
+    "A": 0.6,
+    "B": 0.4
+  },
+  "rule": {
+    "thr": 0.41,
+    "none_thr": 0.62,
+    "cap": 4
+  }
+}

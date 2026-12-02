@@ -1,0 +1,17 @@
+,Baseline,A,B,C,A + B + C,A + C,B + C,A + B
+None,8.0,5.0,2.0,6.0,1.0,7.0,3.0,4.0
+Security_and_defense,8.0,3.0,7.0,5.0,1.0,4.0,2.0,6.0
+Political,8.0,2.0,6.0,7.0,1.0,3.0,4.0,5.0
+Health_and_safety,8.0,7.0,2.0,3.0,1.0,6.0,5.0,4.0
+Quality_of_life,6.0,2.0,3.0,8.0,1.0,7.0,4.0,5.0
+Policy_prescription_and_evaluation,5.0,3.0,8.0,2.0,7.0,1.0,4.0,6.0
+Economic,2.0,1.0,6.0,7.0,4.0,3.0,8.0,5.0
+Crime_and_punishment,7.0,5.0,1.0,8.0,3.0,2.0,4.0,6.0
+External_regulation_and_reputation,8.0,3.0,2.0,7.0,1.0,4.0,6.0,5.0
+Capacity_and_resources,8.0,2.0,4.0,7.0,3.0,1.0,6.0,5.0
+Legality_Constitutionality_and_jurisprudence,8.0,5.0,6.0,4.0,2.0,1.0,3.0,7.0
+Morality,6.0,1.0,7.0,8.0,3.0,4.0,5.0,2.0
+Fairness_and_equality,8.0,2.0,7.0,6.0,1.0,3.0,5.0,4.0
+Public_opinion,6.0,1.0,3.0,8.0,4.0,5.0,6.0,2.0
+Cultural_identity,7.0,4.0,1.0,8.0,2.0,3.0,6.0,5.0
+average rank,6.87,3.07,4.33,6.27,2.33,3.6,4.73,4.73
