@@ -7,15 +7,6 @@
 | Aswin Anil Nair | [Aswin.Nair@colorado.edu](mailto:Aswin.Nair@colorado.edu) |
 | Harshitha Ravishankar | [Harshitha.Ravishankar@colorado.edu](mailto:Harshitha.Ravishankar@colorado.edu) |
 
-
-### Paragraph-Level News Framing Detection using Context-Aware Transformers and Ensemble Learning
-
-![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
-![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Transformers-FFD21E)
-![NLP](https://img.shields.io/badge/Domain-NLP-blue)
-![SemEval](https://img.shields.io/badge/SemEval-2027-green)
-
 ## Overview
 
 This project explores multilingual and multi-label news framing detection as part of **SemEval-2027 Task 9, Subtask 1**, focusing on the English track.
