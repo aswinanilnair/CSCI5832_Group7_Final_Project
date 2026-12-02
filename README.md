@@ -1,7 +1,4 @@
-# CSCI 5832 SemEval 2027 Final Project
-
-- Task website: https://propaganda.math.unipd.it/semeval2027task9/index.html
-- Codabench page: https://artist.math.unipd.it/competitions/4/
+# CSCI 5832 Final Project | SemEval-2027 Task 9: Analysis of Multimodal Framing in the News
 
 ## Team: Group 7
 
@@ -10,7 +7,6 @@
 | Aswin Anil Nair | [Aswin.Nair@colorado.edu](mailto:Aswin.Nair@colorado.edu) |
 | Harshitha Ravishankar | [Harshitha.Ravishankar@colorado.edu](mailto:Harshitha.Ravishankar@colorado.edu) |
 
-# SemEval-2027 Task 9: Analysis of Multimodal Framing in the News
 
 ### Paragraph-Level News Framing Detection using Context-Aware Transformers and Ensemble Learning
 
@@ -362,7 +358,7 @@ Executed copies of both notebooks are in [`notebooks/`](notebooks/), and the fin
 ## Resources
 
 - [Official SemEval-2027 Task 9 Website](https://propaganda.math.unipd.it/semeval2027task9/index.html)
-- [Competition and Leaderboard](https://artist.math.unipd.it/competitions/4/)
+- [Codabench page](https://artist.math.unipd.it/competitions/4/)
 - [SemEval-2023 Task 3](https://propaganda.math.unipd.it/semeval2023task3/)
 - [XLM-RoBERTa Paper](https://aclanthology.org/2020.acl-main.747/)
 - [DeBERTa-v3 Paper](https://arxiv.org/abs/2111.09543)
