@@ -1,4 +1,14 @@
-# CSCI 5832 Final Project | SemEval-2027 Task 9: Analysis of Multimodal Framing in the News
+# SemEval-2027 Task 9: Analysis of Multimodal Framing in the News
+
+### Paragraph-Level News Framing Detection using Context-Aware Transformers and Ensemble Learning
+
+**CSCI 5832 – Natural Language Processing | University of Colorado Boulder | Fall 2026**
+
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
+![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Transformers-FFD21E)
+![Google Colab](https://img.shields.io/badge/Google%20Colab-F9AB00?logo=googlecolab&logoColor=white)
+![SemEval](https://img.shields.io/badge/SemEval-2027-green)
 
 ## Team: Group 7
 
@@ -11,48 +21,53 @@
 
 This project explores multilingual and multi-label news framing detection as part of **SemEval-2027 Task 9, Subtask 1**, focusing on the English track.
 
-News framing refers to how journalists and media outlets select, emphasize, and organize information to influence how audiences interpret events. The objective of this task is to identify zero or more of 14 predefined framing categories expressed in each paragraph of a news article.
+News framing refers to how journalists and media outlets select, emphasize, and organize information to influence how audiences interpret events. The objective is to identify zero or more of 14 predefined framing categories expressed in each paragraph of a news article.
 
-We investigate three context-aware transformer-based approaches using XLM-RoBERTa-large and DeBERTa-v3-large, exploring the effectiveness of multilingual training, additional historical framing data, machine translation, and ensemble learning.
+We investigate three context-aware transformer-based approaches using XLM-RoBERTa-large and DeBERTa-v3-large, exploring multilingual training, cross-dataset transfer, machine translation, and ensemble learning.
 
-Our final ensemble achieves a **micro-F1 score of 0.436** and a **macro-F1 score of 0.414**, outperforming the organizers' baseline by approximately **23.9% in relative micro-F1** under five-fold document-level cross-validation.
+Our final ensemble achieves a **micro-F1 of 0.436** and a **macro-F1 of 0.414**, representing a **23.9% relative improvement in micro-F1** over the organizers' baseline under five-fold document-level cross-validation.
 
-## Project Objectives
+### Key Contributions
 
-- Develop context-aware transformer models for paragraph-level framing detection.
-- Investigate the effectiveness of additional training data from SemEval-2023.
-- Compare multilingual training with a translate-train approach.
-- Address class imbalance and paragraphs without framing labels.
-- Optimize classification thresholds and decision rules.
-- Evaluate ensemble learning for improving classification performance.
-- Assess performance using statistical significance testing and per-frame analysis.
+- Context-aware paragraph classification using pretrained transformers.
+- Two-stage multilingual training followed by English-specific fine-tuning.
+- Cross-dataset transfer using additional SemEval-2023 framing data.
+- Explicit handling of frameless paragraphs and class imbalance.
+- Optimized classification thresholds and probability-based ensemble learning.
+- Document-level evaluation with paired bootstrap significance testing.
 
-## Task Description
+## Table of Contents
 
-Given a news article and the character offsets of its paragraphs, the system assigns zero or more of the following 14 framing categories to each paragraph.
+- [Task and Dataset](#task-and-dataset)
+- [System Architecture](#system-architecture)
+- [Methodology](#methodology)
+- [Experimental Setup](#experimental-setup)
+- [Results](#results)
+- [Key Findings](#key-findings)
+- [Technologies Used](#technologies-used)
+- [Repository Structure](#repository-structure)
+- [Getting Started](#getting-started)
+- [Limitations and Future Work](#limitations-and-future-work)
+- [Resources](#resources)
+- [Team](#team--group-7)
 
-| ID | Framing Category |
+## Task and Dataset
+
+Given a news article about migration and the character offsets of its paragraphs, the system predicts zero or more of the following framing categories.
+
+| | |
 |---|---|
-| 1 | Economic |
-| 2 | Capacity and Resources |
-| 3 | Morality |
-| 4 | Fairness and Equality |
-| 5 | Legality |
-| 6 | Policy Prescription |
-| 7 | Crime and Punishment |
-| 8 | Security and Defense |
-| 9 | Health and Safety |
-| 10 | Quality of Life |
-| 11 | Cultural Identity |
-| 12 | Public Opinion |
-| 13 | Political |
-| 14 | External Regulation and Reputation |
+| Economic | Capacity and Resources |
+| Morality | Fairness and Equality |
+| Legality, Constitutionality and Jurisprudence | Policy Prescription and Evaluation |
+| Crime and Punishment | Security and Defense |
+| Health and Safety | Quality of Life |
+| Cultural Identity | Public Opinion |
+| Political | External Regulation and Reputation |
 
-Paragraphs that do not express any of these frames are assigned the **None** category, which is treated as an additional label during evaluation.
+Paragraphs without any of these frames are assigned the **None** category, which is treated as the 15th label during evaluation.
 
-## Dataset
-
-We use multilingual framing datasets from SemEval-2027 Task 9 and SemEval-2023 Task 3.
+### Dataset Statistics
 
 | Dataset | Articles | Paragraphs | Frameless Paragraphs |
 |---|---:|---:|---:|
@@ -62,114 +77,97 @@ We use multilingual framing datasets from SemEval-2027 Task 9 and SemEval-2023 T
 | SemEval-2023 (9 languages) | 1,547 | 5,876 | 0.0% |
 | SemEval-2027 English Development | 55 | 558 | Unavailable |
 
-The SemEval-2023 dataset provides additional multilingual training examples but introduces a distribution mismatch because it does not contain frameless examples.
+The SemEval-2023 dataset provides additional multilingual training examples but introduces differences in annotation granularity and label distributions.
 
-The English development dataset does not have publicly available labels and is reserved for leaderboard submissions.
+The English development dataset does not have publicly available labels and is used for competition submission predictions.
 
 ## System Architecture
 
 ```mermaid
 flowchart TD
-    A[SemEval-2027 Dataset] --> D[Data Preprocessing]
-    B[SemEval-2023 Dataset] --> D
-    C[English Translations of Bulgarian and Portuguese Data] --> D
+    D1[SemEval-2027 English] --> A
+    D1 --> B
+    D1 --> C
 
-    D --> E[Context-Aware Paragraph Representation]
-    E --> F[Five-Fold Document-Level Splitting]
+    D2[SemEval-2027 Bulgarian and Portuguese] --> A
+    D2 --> B
+    D2 --> MT[English Translations]
+    MT --> C
 
-    F --> G[Approach A: XLM-R Large + 2023 Data]
-    F --> H[Approach B: XLM-R Large]
-    F --> I[Approach C: DeBERTa-v3 Large]
+    D3[SemEval-2023 Multilingual Data] --> A
 
-    G --> J[Two-Stage Fine-Tuning]
-    H --> J
-    I --> J
+    A[Approach A: XLM-R Large]
+    B[Approach B: XLM-R Large]
+    C[Approach C: DeBERTa-v3 Large]
 
-    J --> K[Frame Probability Predictions]
-    K --> L[Weighted Ensemble]
-    L --> M[Threshold and Decision Rule Optimization]
-    M --> N[Final Frame Predictions]
+    A --> P1[Context-Aware Preprocessing]
+    B --> P2[Context-Aware Preprocessing]
+    C --> P3[Context-Aware Preprocessing]
+
+    CV[Shared Document-Level CV Splits] -.-> P1
+    CV -.-> P2
+    CV -.-> P3
+
+    P1 --> T1[Two-Stage Fine-Tuning]
+    P2 --> T2[Two-Stage Fine-Tuning]
+    P3 --> T3[Two-Stage Fine-Tuning]
+
+    T1 --> O1[Approach A Probabilities]
+    T2 --> O2[Approach B Probabilities]
+    T3 --> O3[Approach C Probabilities]
+
+    O1 --> E[Weighted Ensemble]
+    O2 --> E
+    O3 --> E
+
+    E --> R[Threshold, None Gate and Prediction Cap]
+    R --> F[Final Frame Predictions]
 ```
+
+The three approaches share the same training and evaluation pipeline but differ in their pretrained encoders and training data. Each approach is trained independently before its probability predictions are combined.
 
 ## Methodology
 
 ### 1. Context-Aware Input Representation
 
-Rather than classifying paragraphs in isolation, each paragraph is paired with its surrounding article context.
+Instead of classifying paragraphs in isolation, each paragraph is paired with its article context.
 
-The input consists of:
+The model receives two input segments:
 
-- Target paragraph
-- Article title
-- Up to 700 characters preceding the paragraph
-- Up to 700 characters following the paragraph
+- **Segment A:** Target paragraph.
+- **Segment B:** Article title and up to 700 characters before and after the paragraph.
 
-The resulting input is truncated to a maximum sequence length of 384 tokens.
-
-This approach provides additional information for identifying frames that depend on the broader article context.
+The combined input is limited to 384 tokens.
 
 ### 2. Model Approaches
 
-We investigate three transformer-based approaches alongside the organizers' baseline.
+| System | Encoder | Training Data |
+|---|---|---|
+| Baseline | XLM-RoBERTa-base | SemEval-2027, framed paragraphs only |
+| Approach A | XLM-RoBERTa-large | SemEval-2027 + SemEval-2023 |
+| Approach B | XLM-RoBERTa-large | SemEval-2027 only |
+| Approach C | DeBERTa-v3-large | English + translated Bulgarian and Portuguese |
 
-| System | Encoder | Training Data | Input |
-|---|---|---|---|
-| Baseline | XLM-RoBERTa-base | SemEval-2027 | Paragraph only |
-| Approach A | XLM-RoBERTa-large | SemEval-2027 + SemEval-2023 | Paragraph + context |
-| Approach B | XLM-RoBERTa-large | SemEval-2027 | Paragraph + context |
-| Approach C | DeBERTa-v3-large | English + translated Bulgarian and Portuguese | Paragraph + context |
+- **Approach A:** Investigates the effectiveness of additional multilingual framing annotations from SemEval-2023.
+- **Approach B:** Isolates the contribution of additional historical framing data by training only on SemEval-2027.
+- **Approach C:** Investigates a translate-train strategy using English translations of Bulgarian and Portuguese examples generated with assistance from Claude.
 
-**Approach A – Multilingual Training with Additional Framing Data**
+### 3. Two-Stage Fine-Tuning and Class Imbalance
 
-Investigates whether incorporating historical framing annotations from SemEval-2023 improves performance, particularly for underrepresented framing categories.
+All three proposed approaches follow a two-stage training strategy:
 
-**Approach B – Multilingual Training**
+- **Stage 1:** Fine-tune on all training sources associated with the approach.
+- **Stage 2:** Continue fine-tuning on English examples at a lower learning rate.
 
-Uses only SemEval-2027 training data to isolate the contribution of additional historical framing data.
+The models use weighted binary cross-entropy with class-specific and data-source-specific weights. Frameless paragraphs are retained as all-zero training targets, unlike the starter-kit baseline.
 
-**Approach C – Translate-Train**
+Each model produces 14 independent sigmoid probabilities. The None category is assigned during inference rather than through a separate model output.
 
-Uses DeBERTa-v3-large with English training data and English translations of Bulgarian and Portuguese paragraphs. The translations were generated with assistance from Claude.
-
-### 3. Two-Stage Fine-Tuning
-
-All three proposed approaches follow a two-stage training strategy.
-
-- **Stage 1:** Train on the broader dataset associated with each approach to learn general framing representations.
-- **Stage 2:** Continue fine-tuning on English training examples at a lower learning rate to adapt the model to the target language and annotation distribution.
-
-Early stopping is applied during training, and the Stage 2 checkpoint is retained only if it improves validation performance.
-
-### 4. Class Imbalance and Frameless Paragraphs
-
-To address class imbalance and differences in label distributions, we use:
-
-- Weighted binary cross-entropy loss
-- Positive class weighting for rare frames
-- Dataset-specific training weights
-- Retention of frameless paragraphs as all-zero training targets
-
-Unlike the starter-kit implementation, which discards frameless paragraphs during training, our approaches retain these examples.
-
-Each model produces 14 sigmoid probabilities, with the None category assigned during inference through the decision rule.
-
-### 5. Decision Rule Optimization
-
-Model probabilities are converted into final frame predictions using a combination of:
-
-- Global classification threshold
-- Maximum number of predicted frames
-- None gate based on the highest predicted frame probability
-
-Decision rules are tuned to maximize micro-F1 on held-out data.
-
-We also investigate per-frame thresholds but find that they tend to overfit the available training data.
-
-### 6. Ensemble Learning
+### 4. Decision Rules and Ensemble Learning
 
 The final system combines probability predictions from all three approaches using weighted averaging.
 
-| Model | Ensemble Weight |
+| Model | Final Ensemble Weight |
 |---|---:|
 | Approach A | 0.5 |
 | Approach B | 0.2 |
@@ -177,62 +175,34 @@ The final system combines probability predictions from all three approaches usin
 
 The final inference configuration uses:
 
-- Classification threshold: 0.29
-- None gate: 0.54
-- Maximum predicted frames: 4
+- Global classification threshold: `0.29`
+- None gate: `0.54`
+- Maximum predicted frames: `4`
 
-The reported ensemble performance uses nested selection of decision rules and ensemble weights. The configuration above is selected using all available English training folds for final inference.
+The final system consists of 15 fold models, with five models from each approach.
+
+These weights and decision-rule parameters are selected using all available English training folds for final inference. Reported ensemble performance uses nested selection over held-out folds.
+
+The configuration is available in [ensemble_ABC_rule.json](results/submission_final/ensemble_ABC_rule.json).
 
 ## Experimental Setup
 
-### Cross-Validation
-
-We use five-fold document-level cross-validation on the 97 English articles containing 1,049 paragraphs.
+Experiments use shared five-fold document-level cross-validation on 97 English articles containing 1,049 paragraphs.
 
 - Paragraphs from the same article remain in the same fold.
-- Near-duplicate articles are grouped together.
-- All systems use the same cross-validation splits.
-- Non-English and additional SemEval-2023 data are used only for training.
-- Decision rules and ensemble weights are selected using held-out procedures.
+- Near-duplicate articles are grouped using word-level 8-gram Jaccard similarity with a threshold of 0.5.
+- Document groups are assigned greedily to balance paragraph counts across folds.
+- All systems use the same evaluation splits.
+- Non-English and additional SemEval-2023 examples are used only for training.
+- Random seed: 42.
 
-### Training Configuration
+Learning rates and Stage-1 epoch budgets are selected through a hyperparameter grid search with paired bootstrap testing and Bonferroni correction.
 
-| Parameter | Configuration |
-|---|---|
-| Optimizer | AdamW |
-| Stage 1 Learning Rate | 1e-5 |
-| Stage 2 Learning Rate | 5e-6 |
-| Stage 1 Epoch Budget | 5–8 |
-| Stage 2 Epoch Budget | 3 |
-| Maximum Sequence Length | 384 |
-| Effective Batch Size | 16 |
-| Weight Decay | 0.01 |
-| Learning Rate Warm-up | 10% |
-| Gradient Clipping | 1.0 |
-| Early Stopping Patience | 2 |
-| Hardware | NVIDIA A100 GPU |
-| Training Environment | Google Colab |
+Models are trained using AdamW with an effective batch size of 16 and early stopping on NVIDIA A100 GPUs in Google Colab.
 
-These configurations apply to the proposed transformer approaches.
+The primary evaluation metric is micro-F1 over the 14 framing categories and the None category. Macro-F1, precision, recall, and per-frame F1 are also reported.
 
-### Evaluation Metrics
-
-- Micro-F1 (official evaluation metric)
-- Macro-F1
-- Precision
-- Recall
-- Per-frame F1
-- Predicted None frequency
-- Average predicted frames per paragraph
-
-### Statistical Analysis
-
-We evaluate hyperparameter alternatives and model performance using:
-
-- Paired bootstrap resampling at the article level
-- Bonferroni correction for multiple hyperparameter comparisons
-- Confidence intervals for performance differences
-- Nested selection of ensemble weights and decision rules
+Detailed training configurations are available in the experimental notebooks.
 
 ## Results
 
@@ -240,120 +210,191 @@ We evaluate hyperparameter alternatives and model performance using:
 
 | Model | Micro-F1 | Macro-F1 | Precision | Recall |
 |---|---:|---:|---:|---:|
-| Always None | 0.203 | 0.027 | 0.248 | 0.171 |
+| Always None | 0.203 | 0.026 | 0.248 | 0.171 |
 | Organizers' Baseline | 0.352 | 0.329 | 0.306 | 0.414 |
 | Baseline + Optimized Decision Rule | 0.354 | 0.332 | 0.294 | 0.443 |
 | Approach A: XLM-R + 2023 Data | 0.417 | 0.404 | 0.360 | 0.495 |
 | Approach B: XLM-R | 0.401 | 0.374 | 0.392 | 0.409 |
-| Approach C: DeBERTa Translate-Train | 0.389 | 0.345 | 0.350 | 0.436 |
+| Approach C: DeBERTa Translate-Train | 0.388 | 0.345 | 0.350 | 0.436 |
 | **Final Ensemble (Nested Selection)** | **0.436** | **0.414** | **0.371** | **0.530** |
 
-All results are obtained from five-fold document-level cross-validation on the English training dataset, not the official held-out test dataset.
+The final ensemble achieves approximately **23.9% higher micro-F1** and **25.8% higher macro-F1** relative to the baseline, calculated using the displayed rounded scores.
 
-### Performance Improvements
+These are five-fold cross-validation results on the English training dataset, not official held-out test-set or leaderboard results.
 
-| Metric | Baseline | Final Ensemble | Relative Improvement |
-|---|---:|---:|---:|
-| Micro-F1 | 0.352 | 0.436 | 23.9% |
-| Macro-F1 | 0.329 | 0.414 | 25.8% |
-| Precision | 0.306 | 0.371 | 21.2% |
-| Recall | 0.414 | 0.530 | 28.0% |
+![Overall Model Performance](results/submission_final/fig1_overall_f1.png)
+
+Full results: [single_systems.csv](results/submission_final/single_systems.csv)
 
 ### Ensemble Comparison
 
-| Ensemble | Optimized Weights | Equal-Weight F1 | Nested Micro-F1 |
+| Ensemble | Weights Selected on All Folds | Equal-Weight Micro-F1 | Nested Micro-F1 |
 |---|---|---:|---:|
 | A + B | 0.6 / 0.4 | 0.413 | 0.405 |
 | A + C | 0.6 / 0.4 | 0.421 | 0.417 |
 | B + C | 0.5 / 0.5 | 0.415 | 0.405 |
 | **A + B + C** | **0.5 / 0.2 / 0.3** | **0.425** | **0.436** |
 
+Nested evaluation selects weights independently for each held-out fold.
+
 The three-model ensemble is the only ensemble configuration that significantly improves upon the strongest individual model under nested selection.
+
+Full results: [ensembles.csv](results/submission_final/ensembles.csv)
+
+### Per-Frame Performance
+
+![Per-Frame F1 Heatmap](results/submission_final/fig2_per_frame_f1_heatmap.png)
+
+The final ensemble achieves the highest F1 score on 8 of the 15 evaluated labels. Rare framing categories, particularly Morality and Cultural Identity, remain challenging.
+
+Additional results:
+
+- [Per-Frame F1 Scores](results/submission_final/per_frame_f1.csv)
+- [Per-Frame Precision, Recall and F1](results/submission_final/per_frame_precision_recall_f1.csv)
+- [Performance Gains over the Baseline](results/submission_final/fig3_gain_over_Baseline.png)
+- [Performance Gains over Approach A](results/submission_final/fig4_gain_over_A.png)
+
+### Statistical Significance
+
+All three proposed approaches outperform the starter-kit baseline under article-level paired bootstrap testing.
+
+The final ensemble improves micro-F1 by **0.019** over the strongest individual approach (Approach A), with a paired bootstrap **95% confidence interval of [0.002, 0.037]**.
+
+Detailed statistical results: [bootstrap.csv](results/submission_final/bootstrap.csv)
 
 ## Key Findings
 
-- **Additional framing data improves performance:** Approach A achieves the highest individual model micro-F1 of 0.417.
-- **Frameless paragraphs are important:** The baseline predicts None for only 45 paragraphs, compared with 260 in the ground truth. Our final ensemble predicts None for 247 paragraphs.
-- **Multilingual training outperforms translate-train:** XLM-RoBERTa-based approaches outperform DeBERTa-v3 trained on translated examples in our experiments.
-- **Model diversity improves ensemble performance:** Although Approach C has the lowest individual performance among the proposed approaches, its complementary predictions contribute to the final ensemble.
-- **Per-frame thresholds tend to overfit:** A global classification threshold generalizes better in our experiments.
+- **Additional framing data is beneficial:** Approach A achieves the highest individual micro-F1 of 0.417.
+- **Frameless paragraphs matter:** The baseline predicts None for only 45 paragraphs, compared with 260 in the ground truth. The final ensemble predicts None for 247 paragraphs.
+- **Model diversity improves ensemble performance:** Although Approach C performs worse individually, its complementary predictions contribute to the final ensemble.
+- **Per-frame thresholds tend to overfit:** A global threshold generalizes better in our experiments.
 - **Rare framing categories remain challenging:** Morality and Cultural Identity achieve F1 scores below 0.3 across all systems.
-- **Ensembling improves per-frame performance:** The final ensemble achieves the highest F1 score on 8 of the 15 evaluated labels.
 
 ## Technologies Used
 
 | Category | Technologies |
 |---|---|
-| Programming Language | Python |
-| Deep Learning | PyTorch |
-| Pretrained Models | Hugging Face Transformers |
-| Model Architectures | XLM-RoBERTa, DeBERTa-v3 |
-| Machine Learning | scikit-learn, Iterative Stratification |
-| Data Processing | NumPy, pandas |
+| Programming and Deep Learning | Python, PyTorch |
+| Pretrained Models | Hugging Face Transformers, XLM-RoBERTa, DeBERTa-v3 |
+| Data Processing and Evaluation | NumPy, pandas, scikit-learn |
 | Visualization | Matplotlib |
 | Machine Translation | Claude |
-| Computing Environment | Google Colab, NVIDIA A100 GPU |
-| Version Control | Git, GitHub |
+| Training Environment | Google Colab, NVIDIA A100 GPU |
+
+## Repository Structure
+
+```text
+CSCI5832_Group7_Final_Project/
+├── README.md
+├── notebooks/
+│   ├── SemEval_2027_Task9_Hyperparameter_Study_FINAL.ipynb
+│   └── SemEval_2027_Task9_Submission_FINAL.ipynb
+└── results/
+    └── submission_final/
+        ├── single_systems.csv
+        ├── ensembles.csv
+        ├── bootstrap.csv
+        ├── per_frame_*.csv
+        ├── ensemble_*_rule.json
+        ├── fig*.png
+        ├── oof_pred_ensemble_ABC_nested.tsv
+        └── submission_subtask1_EN_ensemble_*.txt
+```
+
+- [`notebooks/`](notebooks/): Executed notebooks for hyperparameter tuning, model training, and evaluation.
+- [`results/submission_final/`](results/submission_final/): Evaluation tables, statistical tests, visualizations, ensemble configurations, out-of-fold predictions, and development-set submission files.
 
 ## Getting Started
 
-Clone the repository:
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/aswinanilnair/CSCI5832_Group7_Final_Project.git
 cd CSCI5832_Group7_Final_Project
 ```
 
-The experimental workflow is implemented using Python and Google Colab notebooks.
+### 2. Prepare the Environment and Data
 
-The project contains two primary experimental workflows:
+Use a GPU-enabled Google Colab runtime. An NVIDIA A100 or another GPU with native bfloat16 support is recommended.
 
-1. **Hyperparameter Study:** Evaluates learning rates, epoch budgets, and statistical significance of performance differences.
-2. **Model Training and Evaluation:** Implements data preprocessing, cross-validation, two-stage fine-tuning, decision rule optimization, ensemble learning, and evaluation.
+The main Python dependencies are PyTorch, Transformers, NumPy, pandas, scikit-learn, Matplotlib, and SentencePiece.
 
-The training datasets can be obtained through the official SemEval task resources linked below.
+Obtain the training and development datasets through the official SemEval task resources.
 
-GPU acceleration is recommended for fine-tuning the large transformer models.
+The translate-train approach additionally requires English translations of the Bulgarian and Portuguese training examples.
 
-## Colab Notebooks
+The original datasets, translation files, and model checkpoints are not included in this repository.
 
-Run the Hyperparameter Study first: it writes the selected settings that the SemEval Task9 notebook reads.
+### 3. Configure Google Drive
 
-| Notebook | Description | Link |
+Both notebooks use Google Drive to store datasets, checkpoints, and experimental outputs.
+
+The default input directory structure is:
+
+```text
+MyDrive/
+├── SemEval2027/
+│   ├── st1_colab_data.zip
+│   └── dev/
+│       ├── dev-spans-subtask-1.txt
+│       └── raw-documents/
+└── SemEval/
+    └── translations_current_year/
+        ├── BG.jsonl
+        └── PT.jsonl
+```
+
+The training archive should contain the SemEval-2027 and SemEval-2023 training data and the official Subtask-1 scorer.
+
+Update `DRIVE_ROOT`, `DATA_ZIP`, `TRANS_DIR`, `TEST_SPANS_FILE`, and `TEST_RAW_DIR` in the configuration cells to match your environment.
+
+Use the same dataset and configuration in both notebooks to preserve the shared cross-validation splits.
+
+### 4. Run the Notebooks
+
+Run the Hyperparameter Study notebook first, followed by the SemEval Task 9 Submission notebook.
+
+| Notebook | GitHub | Google Colab |
 |---|---|---|
-| Hyperparameter Study | Learning-rate and epoch-budget grid search with paired bootstrap significance tests | [Open in Colab](https://colab.research.google.com/drive/1fbq41gzoWMyck6aZMuxTDGwCqyTUzCiB?usp=sharing) |
-| SemEval Task9 | Data preprocessing, two-stage fine-tuning, decision rules, ensembles and evaluation | [Open in Colab](https://colab.research.google.com/drive/1AXwgKyZsuqM2x7WbM9hxgFVojvoDkxLk?usp=sharing) |
+| Hyperparameter Study | [View Notebook](notebooks/SemEval_2027_Task9_Hyperparameter_Study_FINAL.ipynb) | [Open in Colab](https://colab.research.google.com/drive/1fbq41gzoWMyck6aZMuxTDGwCqyTUzCiB?usp=sharing) |
+| Model Training and Submission | [View Notebook](notebooks/SemEval_2027_Task9_Submission_FINAL.ipynb) | [Open in Colab](https://colab.research.google.com/drive/1AXwgKyZsuqM2x7WbM9hxgFVojvoDkxLk?usp=sharing) |
 
-Executed copies of both notebooks are in [`notebooks/`](notebooks/), and the final result tables, figures and ensemble predictions are in [`results/submission_final/`](results/submission_final/).
+**Hyperparameter Study:** Evaluates learning rates and epoch budgets using statistical significance testing. Selected configurations are saved to:
 
-## Limitations
+```text
+SemEval2027/hparam_sweep/results/selection.json
+```
 
-- The target English training dataset contains only 97 articles.
-- Experiments use a single random seed for each approach.
-- Validation folds are used for checkpoint selection, which may introduce selection bias into reported cross-validation estimates.
-- Historical framing datasets differ in their annotation granularity and label distributions.
-- Machine translation may affect subtle linguistic cues relevant to framing.
-- Rare framing categories remain difficult to classify reliably.
-- The current system focuses on textual information and does not incorporate image-based features.
+**Model Training and Submission:** Loads the selected configurations, trains and evaluates all systems, optimizes decision rules, constructs ensembles, and generates submission predictions.
 
-## Future Work
+Training checkpoints are stored on Google Drive, allowing completed runs to be reused.
 
-- Incorporate additional labelled framing datasets.
-- Explore fully nested model and hyperparameter selection.
-- Evaluate model robustness across multiple random seeds.
-- Improve classification of rare framing categories.
-- Investigate more robust threshold selection strategies.
-- Incorporate visual features for multimodal framing detection.
-- Evaluate generalization on the official held-out test dataset.
+Generated evaluation tables, visualizations, ensemble configurations, and predictions are saved to:
+
+```text
+SemEval2027/submission_final/
+```
+
+Previously generated results are available in the repository's [results directory](results/submission_final/).
+
+Note that saved ensemble configuration files contain Google Drive paths from the original experiments. Update these paths when using a different environment.
+
+## Limitations and Future Work
+
+- The English training dataset contains only 97 articles, and experiments use a single random seed. Future work could incorporate additional labelled data and evaluate robustness across multiple seeds.
+- Validation folds are used for checkpoint selection, and two folds are used for hyperparameter selection. Nested decision-rule and ensemble-weight selection does not constitute fully nested model selection.
+- Differences in annotation granularity, label distributions, and translation quality may affect cross-dataset transfer.
+- Rare framing categories remain difficult to classify, motivating further investigation of class imbalance and decision-rule optimization.
+- The current system focuses on textual information. Future work could incorporate visual features and evaluate performance on the official held-out test dataset.
 
 ## Resources
 
 - [Official SemEval-2027 Task 9 Website](https://propaganda.math.unipd.it/semeval2027task9/index.html)
-- [Codabench page](https://artist.math.unipd.it/competitions/4/)
+- [Codabench Competition Page](https://artist.math.unipd.it/competitions/4/)
 - [SemEval-2023 Task 3](https://propaganda.math.unipd.it/semeval2023task3/)
+- [Media Frames Corpus](https://aclanthology.org/P15-2072/)
 - [XLM-RoBERTa Paper](https://aclanthology.org/2020.acl-main.747/)
 - [DeBERTa-v3 Paper](https://arxiv.org/abs/2111.09543)
-- [Media Frames Corpus](https://aclanthology.org/P15-2072/)
 - [Hugging Face Transformers](https://huggingface.co/docs/transformers/)
 
 ## Acknowledgments
