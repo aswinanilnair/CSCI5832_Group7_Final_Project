@@ -49,7 +49,6 @@ Our final ensemble achieves a **micro-F1 of 0.436** and a **macro-F1 of 0.414**,
 - [Getting Started](#getting-started)
 - [Limitations and Future Work](#limitations-and-future-work)
 - [Resources](#resources)
-- [Team](#team--group-7)
 
 ## Task and Dataset
 
